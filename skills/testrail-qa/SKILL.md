@@ -96,6 +96,10 @@ See [reference/case-writing.md](reference/case-writing.md) for templates and exa
 
 ## 6. Triage a run
 
+If the run belongs to a plan, `query_run` `action: "many"` will not list it. Use `query_plan`
+`action: "one"` with `plan_id` to get the plan's entries and a flat `runs` list, then triage
+each run by ID. `query_plan` `action: "many"` with `project_id` lists plans.
+
 1. `query_run` `action: "one"` → overall pass/fail/untested counts.
 2. `get_statuses` → find the IDs for failed / blocked / retest **by name**.
 3. `query_test` `action: "many"` with `run_id` and `status_id: [<failed>, <blocked>]`

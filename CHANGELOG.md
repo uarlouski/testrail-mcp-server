@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- `query_plan` tool (read-only) to retrieve test plans. `action: "one"` returns a plan with its nested entries and a flat `runs` list; `action: "many"` lists a project's plans with optional filters. Runs now include `plan_id`, `config`, and `config_ids` when TestRail returns them. `query_run` with `action: "many"` is unchanged and still omits runs that belong to a plan; use `query_plan` to reach them.
 - Log the TestRail API version when the MCP server starts. Instances that do not expose `get_version` (HTTP 404) log `undefined` and still start.
 
 ### Fixed

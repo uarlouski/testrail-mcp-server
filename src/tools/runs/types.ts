@@ -13,6 +13,9 @@ export const RunSchema = z.object({
     retest_count: z.number(),
     failed_count: z.number(),
     url: z.string(),
+    plan_id: z.number().nullable().optional(),
+    config: z.string().nullable().optional(),
+    config_ids: z.array(z.number()).optional(),
 });
 
 export type Run = z.infer<typeof RunSchema>;

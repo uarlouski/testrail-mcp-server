@@ -4,6 +4,7 @@ import { projectsTools } from "./projects/index.js";
 import { suitesTools } from "./suites/index.js";
 import { sectionsTools } from "./sections/index.js";
 import { runsTools } from "./runs/index.js";
+import { plansTools } from "./plans/index.js";
 import { sharedStepsTools } from "./shared_steps/index.js";
 import { resultsTools } from "./results/index.js";
 import { commonsTools } from "./commons/index.js";
@@ -29,6 +30,7 @@ export const ALL_TOOLS: ToolDefinition<any, any>[] = [
     exportCasesForRagTool as any,
     ...sectionsTools,
     ...runsTools,
+    ...plansTools,
     ...testsTools,
     ...resultsTools,
     ...attachmentsTools,
@@ -52,6 +54,7 @@ export function getToolsToRegister(config: ToolRegistrationConfig): ToolDefiniti
         ...casesTools,
         ...sectionsTools,
         ...runsTools,
+        ...plansTools,
         ...testsTools,
         ...resultsTools,
         ...attachmentsTools,
