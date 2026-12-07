@@ -1671,6 +1671,24 @@ describe('TestRailClient', () => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
+    test('paginateAll pages through flat array responses by offset', async () => {
+        const full = Array.from({ length: 250 }, (_, i) => ({ id: i + 1 }));
+        const second = [{ id: 1001 }, { id: 1002 }];
+        fetchMock
+            .mockResolvedValueOnce({ ok: true, json: async () => full })
+            .mockResolvedValueOnce({ ok: true, json: async () => second });
+        const result = await client.getPlans(1);
+        expect(result).toHaveLength(252);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock.mock.calls[1][0]).toContain('get_plans/1&limit=250&offset=250');
+    });
+    test('paginateAll stops when a flat array endpoint ignores offset', async () => {
+        const full = Array.from({ length: 250 }, (_, i) => ({ id: i + 1 }));
+        fetchMock.mockResolvedValue({ ok: true, json: async () => full });
+        const result = await client.getPlans(1);
+        expect(result).toHaveLength(250);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
     test('paginateAll requests limit=250 and does not follow a limit=0 link at the same offset', async () => {
         const projects = [{ id: 1, name: 'Project 1' }];
         fetchMock.mockResolvedValue({

@@ -448,6 +448,7 @@ export class TestRailClient {
 
     private async paginateAll<T>(url: string, dataKey: string): Promise<T[]> {
         const allItems: T[] = [];
+        let previousFlatPage: string | null = null;
         let page: TestRailUrl | null = TestRailUrl.parse(url).withValidPageLimit();
 
         while (page) {
@@ -457,8 +458,21 @@ export class TestRailClient {
             // Handle older TestRail versions (pre-7.x) that return flat arrays
             // instead of paginated objects like { "suites": [...], "_links": {...} }
             if (Array.isArray(response)) {
-                allItems.push(...response);
-                break;
+                // Some instances return a flat array but still honour `offset`.
+                // A full page means there may be more. A short page, an oversized
+                // page, or a page identical to the previous one (offset ignored) ends the loop.
+                const limit = page.limit();
+                const repeated = previousFlatPage !== null
+                    && JSON.stringify(response) === previousFlatPage;
+                if (!repeated) {
+                    allItems.push(...response);
+                }
+                if (repeated || limit === null || response.length !== limit) {
+                    break;
+                }
+                previousFlatPage = JSON.stringify(response);
+                page = page.withOffset(page.offset() + limit);
+                continue;
             }
 
             if (response?.[dataKey] && Array.isArray(response[dataKey])) {
