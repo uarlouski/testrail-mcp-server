@@ -7,6 +7,7 @@
 - Log the TestRail API version when the MCP server starts. Instances that do not expose `get_version` (HTTP 404) log `undefined` and still start.
 
 ### Fixed
+- List requests on instances that return flat arrays (no `_links`) now fetch every page by `offset` instead of stopping after the first page (250 items). Endpoints that ignore `offset` stop after the repeated page.
 - Bump `zod` from `4.6.5` to `4.6.7` so oversized arrays, sets, and maps are rejected before each element is validated ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)).
 
 ## [3.3.1]

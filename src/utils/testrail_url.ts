@@ -50,6 +50,18 @@ export class TestRailUrl {
         return TestRailUrl.parse(this.writeLimit(limit));
     }
 
+    /** Requested page size, or `null` when `limit` is missing or invalid. */
+    limit(): number | null {
+        return readNonNegativeInt(this.get("limit"));
+    }
+    /** Same request at another `offset`. */
+    withOffset(offset: number): TestRailUrl {
+        const queryAt = this.raw.indexOf("&");
+        const route = queryAt === -1 ? this.raw : this.raw.slice(0, queryAt);
+        const parts = queryAt === -1 ? [] : this.raw.slice(queryAt + 1).split("&");
+        const kept = parts.filter((part) => part !== "" && part.split("=")[0] !== "offset");
+        return TestRailUrl.parse(`${route}&${[...kept, `offset=${offset}`].join("&")}`);
+    }
     /** Request path, prefixing `/index.php?` onto a `_links.next` value. */
     toString(): string {
         if (this.raw.startsWith(API_INDEX) || this.raw.includes("://")) {
