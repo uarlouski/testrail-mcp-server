@@ -30,3 +30,7 @@ coverage/
 *.tsbuildinfo
 docs/.vitepress/dist
 docs/.vitepress/cache
+
+# Rag local test
+rag_*/
+scratch/

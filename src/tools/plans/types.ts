@@ -39,5 +39,5 @@ export const GetManyPlansSchema = z.object({
     created_by: z.string().optional().describe("Comma-separated list of creator user IDs to filter by"),
     is_completed: z.number().int().min(0).max(1).optional().describe("Filter by completion status (1 for completed, 0 for active)"),
     milestone_id: z.string().optional().describe("Comma-separated list of milestone IDs to filter by"),
-    limit: z.number().int().positive().optional().describe("Page size used when requesting plans"),
+    limit: z.number().int().positive().max(250).optional().describe("Page size used when requesting plans (max 250, the TestRail server cap)"),
 });
