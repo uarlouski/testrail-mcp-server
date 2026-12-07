@@ -1471,6 +1471,53 @@ describe('TestRailClient', () => {
         );
     });
 
+    test('getPlan retrieves plan details with entries', async () => {
+        const mockPlan = { id: 7, name: 'Plan P', project_id: 1, entries: [{ id: 'e1', runs: [{ id: 2 }] }] };
+        fetchMock.mockResolvedValue({
+            ok: true,
+            json: async () => mockPlan
+        });
+
+        const result = await client.getPlan(7);
+
+        expect(result).toEqual(mockPlan);
+        expect(fetchMock).toHaveBeenCalledWith(
+            'https://testrail.io/index.php?/api/v2/get_plan/7',
+            expect.objectContaining({ method: 'GET' })
+        );
+    });
+
+    test('getPlans returns plans array with filters', async () => {
+        const mockPlans = [{ id: 7, name: 'Plan P', project_id: 1 }];
+        fetchMock.mockResolvedValue({
+            ok: true,
+            json: async () => ({ plans: mockPlans, _links: { next: null } })
+        });
+
+        const result = await client.getPlans(1, { is_completed: '0' });
+
+        expect(result).toEqual(mockPlans);
+        expect(fetchMock).toHaveBeenCalledWith(
+            'https://testrail.io/index.php?/api/v2/get_plans/1&is_completed=0&limit=250',
+            expect.any(Object)
+        );
+    });
+
+    test('getPlans without filter returns an empty array for an empty page', async () => {
+        fetchMock.mockResolvedValue({
+            ok: true,
+            json: async () => ({ plans: [], _links: { next: null } })
+        });
+
+        const result = await client.getPlans(1);
+
+        expect(result).toEqual([]);
+        expect(fetchMock).toHaveBeenCalledWith(
+            'https://testrail.io/index.php?/api/v2/get_plans/1&limit=250',
+            expect.any(Object)
+        );
+    });
+
     test('getResults returns results array', async () => {
         const mockResults = [{ id: 10, test_id: 2 }];
         fetchMock.mockResolvedValue({
