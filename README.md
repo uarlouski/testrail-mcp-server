@@ -18,6 +18,7 @@
   <a href="https://glama.ai/mcp/servers/uarlouski/testrail-mcp-server"><img src="https://glama.ai/mcp/servers/uarlouski/testrail-mcp-server/badges/score.svg" alt="Score Badge"></a>
   <a href="https://m8ven.ai/mcp/uarlouski/testrail-mcp-server"><img src="https://m8ven.ai/badge/mcp/uarlouski/testrail-mcp-server" alt="M8ven Score"></a>
   <a href="https://m8ven.ai/mcp/uarlouski-testrail-mcp-server-xt4olk?s=readme"><img src="https://m8ven.ai/badge/mcp/uarlouski-testrail-mcp-server-xt4olk?variant=verified&amp;v=c5887a2e4d6d35e25160ec11bdc4e593" alt="M8ven Verified"></a>
+  <a href="https://mcp.market/server/uarlouski-testrail-mcp-server"><img src="https://mcp.market/badge/uarlouski-testrail-mcp-server.svg" alt="mcp.market grade"></a>
   <a href="https://smithery.ai/servers/uarlouski/testrail-mcp-server"><img src="https://smithery.ai/badge/uarlouski/testrail-mcp-server" alt="Smithery badge"></a>
 </p>
 
