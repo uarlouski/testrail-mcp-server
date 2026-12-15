@@ -94,7 +94,7 @@ Several tools use a discriminated union on an `action` field, so `query_project`
 
 ### How do I reduce the token cost of the tool definitions?
 
-Three settings help. Set `TESTRAIL_ENABLE_DEPRECATED_TOOLS=false` to drop the two legacy tools. Use `TESTRAIL_DISABLED_TOOLS` to remove tools you never call. Leave optional features such as shared steps and case history off unless you use them. Each removed tool takes its whole JSON schema out of the prompt.
+Three settings help. Set `TESTRAIL_ENABLE_DEPRECATED_TOOLS=false` to hide `get_tests`. You can still list tests with `query_test` and `action: "many"`. Use `TESTRAIL_DISABLED_TOOLS` to remove tools you never call. Leave optional features such as shared steps and case history off unless you use them. Each removed tool takes its whole JSON schema out of the prompt.
 
 ### Can it export TestRail cases into a RAG or knowledge base pipeline?
 
