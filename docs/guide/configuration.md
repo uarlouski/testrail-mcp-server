@@ -58,7 +58,7 @@ Optional tool groups, all off by default to keep the model's prompt small.
 
 | Variable | Default | Effect |
 | --- | :---: | --- |
-| `TESTRAIL_ENABLE_DEPRECATED_TOOLS` | `true` | Preserved for backward compatibility with existing host configurations. No tool is currently deprecated, so this variable has no effect today. |
+| `TESTRAIL_ENABLE_DEPRECATED_TOOLS` | `true` | Set to `false` to hide `get_tests`. Use `query_test` with `action: "many"` instead. |
 | `TESTRAIL_DISABLED_TOOLS` | — | Comma-separated tool names to remove entirely, for example `mutate_suite,delete_entity`. |
 
 Any value other than the exact string `true` is treated as false for the boolean variables, so `1`, `yes`, and `TRUE` do **not** enable a feature.
