@@ -45,6 +45,32 @@ jobs:
       - name: Build project
         run: pnpm run build
 
+      - name: Report MCP tool definition size
+        if: matrix.os == 'ubuntu-latest' && matrix.node-version == '24.x'
+        continue-on-error: true
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          cd "$(mktemp -d)"
+          # Sum only tool definitions so runner paths do not affect the baseline.
+          measure() {
+            jq -n --arg script "$GITHUB_WORKSPACE/.github/ci-server.mjs" --argjson env "$3" \
+              '{mcpServers: {testrail: {command: "node", args: [$script], env: $env}}}' > mcp.json
+            pnpm dlx tare-mcp@0.8.0 --strict --json --claude-tokenizer local --timeout 15000 |
+              jq -er --arg label "$1" --argjson base "$2" '
+                .servers[0] | ([.tools[].estimatedTokens.claude] | add) as $tokens |
+                "| \($label) | \(.toolCount) | \($tokens) | \($tokens - $base) |"'
+          }
+          # Baselines measured on v3.4.0 with the same pinned CLI.
+          {
+            echo '### MCP tool definitions · local Claude estimates'
+            echo
+            echo '| Catalog | Tools | Tokens | Change vs v3.4.0 |'
+            echo '| --- | ---: | ---: | ---: |'
+            measure Default 12079 '{}'
+            measure 'Deprecated tools off' 11825 '{"TESTRAIL_ENABLE_DEPRECATED_TOOLS":"false"}'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload coverage reports
         uses: actions/upload-artifact@v4
         if: matrix.os == 'ubuntu-latest' && matrix.node-version == '22.x'
