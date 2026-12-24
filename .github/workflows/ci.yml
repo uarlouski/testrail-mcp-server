@@ -48,27 +48,62 @@ jobs:
       - name: Report MCP tool definition size
         if: matrix.os == 'ubuntu-latest' && matrix.node-version == '24.x'
         continue-on-error: true
-        timeout-minutes: 2
+        timeout-minutes: 3
         shell: bash
         run: |
           cd "$(mktemp -d)"
           # Sum only tool definitions so runner paths do not affect the baseline.
-          measure() {
-            jq -n --arg script "$GITHUB_WORKSPACE/.github/ci-server.mjs" --argjson env "$3" \
+          inspect() {
+            jq -n --arg script "$GITHUB_WORKSPACE/.github/ci-server.mjs" --argjson env "$1" \
               '{mcpServers: {testrail: {command: "node", args: [$script], env: $env}}}' > mcp.json
-            pnpm dlx tare-mcp@0.8.0 --strict --json --claude-tokenizer local --timeout 15000 |
-              jq -er --arg label "$1" --argjson base "$2" '
-                .servers[0] | ([.tools[].estimatedTokens.claude] | add) as $tokens |
-                "| \($label) | \(.toolCount) | \($tokens) | \($tokens - $base) |"'
+            pnpm dlx tare-mcp@0.8.0 --strict --json --claude-tokenizer local --timeout 15000
           }
+          baseline_row() {
+            inspect "$3" |
+              jq -er --arg label "$1" --argjson base "$2" '
+                .servers[0] as $s
+                | ([$s.tools[].estimatedTokens.claude] | add) as $tokens
+                | ($tokens - $base) as $delta
+                | (if $delta > 0 then "+" else "" end) as $sign
+                | "| \($label) | \($s.toolCount) | \($tokens) | \($sign)\($delta) |"
+              '
+          }
+          # Every optional catalog flag. Read, write, and deprecated tools are already
+          # on by default; the rest are off unless set.
+          all_flags='{"TESTRAIL_ENABLE_SHARED_STEPS":"true","TESTRAIL_ENABLE_CASE_HISTORY":"true","TESTRAIL_ENABLE_RAG_TOOLS":"true","TESTRAIL_ALLOW_WRITE_OPERATIONS":"true","TESTRAIL_ALLOW_READ_OPERATIONS":"true","TESTRAIL_ALLOW_DELETE_OPERATIONS":"true","TESTRAIL_ENABLE_DEPRECATED_TOOLS":"true"}'
           # Baselines measured on v3.4.0 with the same pinned CLI.
           {
             echo '### MCP tool definitions · local Claude estimates'
             echo
+            echo 'All flags enabled.'
+            echo
+            inspect "$all_flags" |
+              jq -er '
+                .servers[0] as $s
+                | ([$s.tools[].estimatedTokens.claude] | add) as $tokens
+                | [
+                    "| Tool | Tokens |",
+                    "| --- | ---: |",
+                    (
+                      $s.tools
+                      | sort_by(.name)
+                      | sort_by(-.estimatedTokens.claude)
+                      | .[]
+                      | "| `\(.name)` | \(.estimatedTokens.claude) |"
+                    ),
+                    "| **Total** | **\($tokens)** |",
+                    "",
+                    "\($s.toolCount) tools.",
+                    ""
+                  ]
+                | join("\n")
+              '
+            echo '#### Baseline'
+            echo
             echo '| Catalog | Tools | Tokens | Change vs v3.4.0 |'
             echo '| --- | ---: | ---: | ---: |'
-            measure Default 12079 '{}'
-            measure 'Deprecated tools off' 11825 '{"TESTRAIL_ENABLE_DEPRECATED_TOOLS":"false"}'
+            baseline_row Default 12079 '{}'
+            baseline_row 'Deprecated tools off' 11825 '{"TESTRAIL_ENABLE_DEPRECATED_TOOLS":"false"}'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage reports
