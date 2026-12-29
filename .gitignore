@@ -9,6 +9,9 @@ dist/
 .env.local
 .env.*.local
 
+# MCP registry tokens
+.mcpregistry*
+
 # IDE
 .idea/
 .vscode/
